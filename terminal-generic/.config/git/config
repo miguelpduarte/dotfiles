@@ -13,6 +13,11 @@
 	s = status
 	st = status
 	b = branch
+	# Lists local branches containing the fork point from `main`, in theory should "reconstruct" the stack.
+	# Should be useful for `g fp origin <branch-list>` after rebasing against `origin/main` in a stack.
+	# TODO: Fix fully, not 100% working/what I want but maybe ok for now? idk.
+	# TODO: Also not sure origin/main vs main... 🤷
+	stacked-branches = "!f() { git branch --format='%(refname:short)' --contains $(git merge-base origin/main HEAD); }; f"
 	last = log -1 HEAD
 	l = log --oneline --decorate
 	lga = log --graph --all --oneline --decorate
@@ -25,7 +30,8 @@
 	ap = add --patch
 	rp = restore --patch
 
-	fp = push --force-with-lease
+	# if-includes protects against background fetching by other tools.
+	fp = push --force-with-lease --force-if-includes
 	# TODO: Use the default remote, or actually all?
 	tidy = remote prune origin
 	# TODO: Abstract to use the default origin? Might want to not be origin
