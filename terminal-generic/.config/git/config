@@ -102,3 +102,18 @@
 # https://dandavison.github.io/delta/color-moved-support.html
 [diff]
 	colorMoved = default
+
+### Example included gitconfigs
+# my-coding
+; [user]
+;         email = <personal email>
+# coding
+; [user]
+; 	email = <e.g. work email>
+; 	signingkey = ~/.ssh/id_ed25519_github_signing.pub
+; [commit]
+; 	gpgsign = true
+; [gpg]
+; 	format = ssh
+; [gpg "ssh"]
+; 	allowedSignersFile = /Users/migueld/.ssh/allowed_signers
