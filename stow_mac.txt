@@ -1,0 +1,1 @@
+stow -Sv macos -Sv neovim -Sv terminal-generic -Sv zsh
