@@ -188,7 +188,7 @@ vim.api.nvim_create_autocmd('FileType', {
 	group = spellit,
 	command = 'setlocal spell',
 })
-vim.api.nvim_create_autocmd({'BufRead', 'BufNewFile'}, {
+vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
 	pattern = { '*.txt', '*.md', '*.tex' },
 	group = spellit,
 	command = 'setlocal spell',
@@ -245,7 +245,7 @@ require('lazy').setup({
 				colorscheme = 'tokyonight',
 				active = {
 					left = {
-						{ 'mode', 'paste' },
+						{ 'mode',      'paste' },
 						{ 'gitbranch', 'readonly', 'filename+modified' },
 					},
 					right = {
@@ -279,9 +279,11 @@ require('lazy').setup({
 
 				component = {
 					-- TODO: bold filename is not working with tokyonight. maybe just use the bold highlight group thingies and don't change the colour?
-					['filename+modified'] = '%{LightlineFilepath()}%#BoldFileName#%{LightlineFilename()}%#ModifiedColor#%{LightlineModified()}',
+					['filename+modified'] =
+					'%{LightlineFilepath()}%#BoldFileName#%{LightlineFilename()}%#ModifiedColor#%{LightlineModified()}',
 					-- TODO: highlight the modified also when inactive (was setting wrong background color) - maybe only change fg color?
-					['filename+modified_inactive'] = '%{LightlineFilepath()}%{LightlineFilename()}%{LightlineModified()}',
+					['filename+modified_inactive'] =
+					'%{LightlineFilepath()}%{LightlineFilename()}%{LightlineModified()}',
 				},
 				component_function = {
 					gitbranch = 'LightlineGitbranch',
@@ -307,7 +309,7 @@ require('lazy').setup({
 			-- previously vim.cmd
 			-- TODO: Move to vim.api.nvim_exec2 probably
 			vim.api.nvim_exec(
-			[[
+				[[
 			" function! LightlineReadonly()
 			" 	return &readonly && &filetype !=# 'help' ? '' : ''
 			" endfunction
@@ -390,7 +392,7 @@ require('lazy').setup({
 			endfunction
 
 			]]
-			, true)
+				, true)
 		end,
 	},
 
@@ -405,7 +407,8 @@ require('lazy').setup({
 	-- utilities
 	-- telescope for easy ootb fuzzy finder
 	{
-		'nvim-telescope/telescope.nvim', version = '^0.2',
+		'nvim-telescope/telescope.nvim',
+		version = '^0.2',
 		dependencies = {
 			'nvim-lua/plenary.nvim',
 		},
@@ -422,7 +425,8 @@ require('lazy').setup({
 					buffers = {
 						mappings = {
 							n = {
-								["<leader>bd"] = require('telescope.actions').delete_buffer
+								["<leader>bd"] = require('telescope.actions')
+								    .delete_buffer
 							}
 						}
 					}
@@ -448,17 +452,17 @@ require('lazy').setup({
 	{
 		url = 'https://codeberg.org/andyg/leap.nvim',
 		config = function()
-			vim.keymap.set({'n', 'x', 'o'}, 's', '<Plug>(leap)')
-			vim.keymap.set('n',             'S', '<Plug>(leap-from-window)')
+			vim.keymap.set({ 'n', 'x', 'o' }, 's', '<Plug>(leap)')
+			vim.keymap.set('n', 'S', '<Plug>(leap-from-window)')
 			-- Treesitter node selection (when coming from visual selection or "mid-operator")
 			-- -> actually pretty nifty to grab whole semantic groups e.g. function/loop/match body
-			vim.keymap.set({'x', 'o'}, 'R',  function ()
+			vim.keymap.set({ 'x', 'o' }, 'R', function()
 				require('leap.treesitter').select {
 					opts = require('leap.user').with_traversal_keys('R', 'r')
 				}
 			end)
 			-- Remote operations -> Leap somewhere else and come back (e.g. to yank some text). Can be merged with the `R` above 😎
-			vim.keymap.set({'n', 'o'}, 'gs', function ()
+			vim.keymap.set({ 'n', 'o' }, 'gs', function()
 				require('leap.remote').action {
 					-- Automatically enter Visual mode when coming from Normal.
 					input = vim.fn.mode(true):match('o') and '' or 'v'
@@ -610,7 +614,7 @@ require('lazy').setup({
 					})
 				end,
 			})
-			vim.lsp.enable('eslint')
+			-- vim.lsp.enable('eslint')
 			vim.lsp.enable('biome')
 			vim.lsp.enable('ts_ls')
 			-- Svelte has its own LSP apparently, alongside ts_ls
@@ -623,12 +627,12 @@ require('lazy').setup({
 			local capabilities = vim.lsp.protocol.make_client_capabilities()
 			capabilities.textDocument.completion.completionItem.snippetSupport = true
 			vim.lsp.config('cssls', {
-			  capabilities = capabilities,
+				capabilities = capabilities,
 			})
 			vim.lsp.enable('cssls')
 			-- Similarly for HTML
 			vim.lsp.config('html', {
-			  capabilities = capabilities,
+				capabilities = capabilities,
 			})
 			vim.lsp.enable('html')
 			-- Emmet LSP to write HTML more easily
@@ -666,52 +670,53 @@ require('lazy').setup({
 			-- Making it nice for neovim
 			-- (From https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md#lua_ls)
 			vim.lsp.config('lua_ls', {
-			  on_init = function(client)
-			    if client.workspace_folders then
-			      local path = client.workspace_folders[1].name
-			      if
-				path ~= vim.fn.stdpath('config')
-				and (vim.uv.fs_stat(path .. '/.luarc.json') or vim.uv.fs_stat(path .. '/.luarc.jsonc'))
-			      then
-				return
-			      end
-			    end
+				on_init = function(client)
+					if client.workspace_folders then
+						local path = client.workspace_folders[1].name
+						if
+						    path ~= vim.fn.stdpath('config')
+						    and (vim.uv.fs_stat(path .. '/.luarc.json') or vim.uv.fs_stat(path .. '/.luarc.jsonc'))
+						then
+							return
+						end
+					end
 
-			    client.config.settings.Lua = vim.tbl_deep_extend('force', client.config.settings.Lua, {
-			      runtime = {
-				-- Tell the language server which version of Lua you're using (most
-				-- likely LuaJIT in the case of Neovim)
-				version = 'LuaJIT',
-				-- Tell the language server how to find Lua modules same way as Neovim
-				-- (see `:h lua-module-load`)
-				path = {
-				  'lua/?.lua',
-				  'lua/?/init.lua',
-				},
-			      },
-			      -- Make the server aware of Neovim runtime files
-			      workspace = {
-				checkThirdParty = false,
-				library = {
-				  vim.env.VIMRUNTIME
-				  -- Depending on the usage, you might want to add additional paths
-				  -- here.
-				  -- '${3rd}/luv/library'
-				  -- '${3rd}/busted/library'
+					client.config.settings.Lua = vim.tbl_deep_extend('force',
+						client.config.settings.Lua, {
+							runtime = {
+								-- Tell the language server which version of Lua you're using (most
+								-- likely LuaJIT in the case of Neovim)
+								version = 'LuaJIT',
+								-- Tell the language server how to find Lua modules same way as Neovim
+								-- (see `:h lua-module-load`)
+								path = {
+									'lua/?.lua',
+									'lua/?/init.lua',
+								},
+							},
+							-- Make the server aware of Neovim runtime files
+							workspace = {
+								checkThirdParty = false,
+								library = {
+									vim.env.VIMRUNTIME
+									-- Depending on the usage, you might want to add additional paths
+									-- here.
+									-- '${3rd}/luv/library'
+									-- '${3rd}/busted/library'
+								}
+								-- Or pull in all of 'runtimepath'.
+								-- NOTE: this is a lot slower and will cause issues when working on
+								-- your own configuration.
+								-- See https://github.com/neovim/nvim-lspconfig/issues/3189
+								-- library = {
+								--   vim.api.nvim_get_runtime_file('', true),
+								-- }
+							}
+						})
+				end,
+				settings = {
+					Lua = {}
 				}
-				-- Or pull in all of 'runtimepath'.
-				-- NOTE: this is a lot slower and will cause issues when working on
-				-- your own configuration.
-				-- See https://github.com/neovim/nvim-lspconfig/issues/3189
-				-- library = {
-				--   vim.api.nvim_get_runtime_file('', true),
-				-- }
-			      }
-			    })
-			  end,
-			  settings = {
-			    Lua = {}
-			  }
 			})
 			vim.lsp.enable('lua_ls')
 
@@ -722,8 +727,8 @@ require('lazy').setup({
 
 			-- Global mappings.
 			vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float)
-			vim.keymap.set('n', '[d', function() vim.diagnostic.jump({count =  1}) end)
-			vim.keymap.set('n', ']d', function() vim.diagnostic.jump({count = -1}) end)
+			vim.keymap.set('n', '[d', function() vim.diagnostic.jump({ count = 1 }) end)
+			vim.keymap.set('n', ']d', function() vim.diagnostic.jump({ count = -1 }) end)
 			-- `open` defaults to true
 			-- Maybe qflist instead?? TJ's vid
 			vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist)
@@ -746,6 +751,10 @@ require('lazy').setup({
 					source = 'if_many',
 				},
 			})
+
+			-- Trying out new codelens added in nvim 0.12 - disable if annoying/distracting
+			-- Default keybind is `grx`
+			vim.lsp.codelens.enable()
 
 			-- Lower LSP semantic token priority to not overwrite treesitter color settings
 			-- https://old.reddit.com/r/neovim/comments/1d9gzud/lsp_and_semantic_tokens_yay_or_nay/l7e6akp/
@@ -802,7 +811,8 @@ require('lazy').setup({
 					if client:supports_method('textDocument/completion') then
 						-- TODO: Make this a bit less noisy... has a lot of "Text"
 						-- might be caused by a plugin though
-						vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = false })
+						vim.lsp.completion.enable(true, client.id, ev.buf,
+							{ autotrigger = false })
 					end
 					-- Should no longer be necessary as per the above. TODO: test that
 					-- -- Enable completion triggered by <c-x><c-o>
@@ -918,7 +928,7 @@ require('lazy').setup({
 		build = ':TSUpdate',
 		-- Needed after update to neovim 0.12.0+ - see https://old.reddit.com/r/neovim/comments/1s9y00d/for_anyone_experiencing_treesitter_issues_after/
 		branch = 'main',
-		config = function ()
+		config = function()
 			-- Ensure installed no longer exists in newer nvim-treesitter versions, this should be done instead:
 			require("nvim-treesitter").install({
 				"rust", "lua", "vim", "vimdoc",
@@ -1021,4 +1031,4 @@ set foldlevelstart=99
 nnoremap <s-tab> za
 
 " TODO: Tab configuration
-]]--
+]] --
