@@ -37,11 +37,23 @@
 	  fzf
 	  jq
 	  gh # required by octo.nvim
+	  gh-stack # trying out the public preview situation
 	  shellcheck
 	  delta # trying it out for git diffs
+	  git-absorb
 	  # For dotfile management, finally went with an automated tool, even though it's not 100% because it kinda depends on the host as well...
 	  # But at least it's easy...
 	  stow
+
+	  # NOTE: Might not be necessary yet so not doing it for now - but leaving it easily available if needed!
+	  # I'm tired of macOS specific shenanigans with coreutils (e.g. `ls` flags being different) - so just grab the OG ones!!!
+	  # Copied from https://discourse.nixos.org/t/darwin-experience-comapred-to-nixos/25389/2
+	  # bzip2 coreutils-full curl
+	  # diffutils file findutils
+	  # gawk gnugrep gnused
+	  # gnutar gzip less man
+	  # netcat openssh rsync
+	  # inetutils tree unzip watch
 
 	  # window management? Taking a latest-er version for "config-version = 2"
 	  pkgs-unstable.aerospace
@@ -52,8 +64,8 @@
 	  obsidian
 	  # Trying this out for presentations instead of Remark, so far so good
 	  pkgs-unstable.presenterm
-	  # Needed for mermaid diagrams in presenterm (also needs Chromium but nixpkgs doesn't have it for Darwin so using homebrew below sadly...)
-	  mermaid-cli
+	  # # Needed for mermaid diagrams in presenterm (also needs Chromium but nixpkgs doesn't have it for Darwin so using homebrew below sadly...)
+	  # mermaid-cli
 	  ## terminal
 	  # unstable wezterm reduced crashes and seems otherwise fine - so leaving it in unstable for now.
 	  pkgs-unstable.wezterm
@@ -146,7 +158,7 @@
 	"slack" # previously directly downloaded from website, check for conflicts
 	"parallels"
 	"fly" # Because we need to have r/w for the binary since it needs to match the version in our concourse instance
-	"chromium" # Sadly needed for mermaid-cli and it isn't in Darwin nixpkgs...
+	# "chromium" # Sadly needed for mermaid-cli and it isn't in Darwin nixpkgs...
 	"krita" # Easiest "known good" software for the drawing shenanigans with the tablet :D
       ];
       homebrew.taps = [
@@ -232,20 +244,24 @@
 	# (seems harmless anyway, just adds the @admin group and "@admin means all users in the wheel group")
 	"@admin"
       ];
-      # NOTE: Only does same arch ootb, moved to `nix-rosetta-builder` below Apparently just does same arch... so only really linux ARM :/ (still good for RPis or whatever but doesn't help me with the current deployments...)
+      # NOTE: Only does same arch ootb, moved to `nix-rosetta-builder` below # Apparently just does same arch... so only really linux ARM :/ (still good for RPis or whatever but doesn't help me with the current deployments...)
       nix.linux-builder = {
-	enable = false;
+	# Re-enabling it since apparently Rosetta 2 is now broken?? (Error: "unhandled auxillary vector type 29" is an incompat issue with newer glibc (2.39+) as per Claude)
+	# Alternatively it might "just" be a matter of updating the actual underlying OS... - https://github.com/apple/container/issues/1142#issuecomment-3910578497 :/ I'm still on Sequoia but Tahoe apparently is fine (?) ugh...
+	enable = true;
 	ephemeral = true; # Enable just for the first couple of runs, then disable after it's working (as per blogpost recommendations). We want to cache the nix store stuff and I don't care about the runner getting full (especially if it can `gc` itself anyway (?))
+	# TODO: AAAA FIXME!!!! ERROR WARN: 
+	systems = [ "aarch64-linux" ];
 	# INFO: No longer needed since we now get the `nix-rosetta-builder`. Just leaving the default stuff above for ref so we can uncomment/re-enable if needed for another fresh setup later.
-	# config.virtualisation = {
-	#   # Defaults are supposedly 1 core, 3GB RAM and 20GB disk. Let's beef it up!
-	#   # See also: https://nixcademy.com/posts/macos-linux-builder/#%EF%B8%8F-improving-the-linux-builder-setup
-	#   cores = 6;
-	#   darwin-builder = {
-	#     diskSize = 40 * 1024;
-	#     memorySize = 8 * 1024;
-	#   };
-	# };
+	config.virtualisation = {
+	  # Defaults are supposedly 1 core, 3GB RAM and 20GB disk. Let's beef it up!
+	  # See also: https://nixcademy.com/posts/macos-linux-builder/#%EF%B8%8F-improving-the-linux-builder-setup
+	  cores = 6;
+	  darwin-builder = {
+	    diskSize = 40 * 1024;
+	    memorySize = 8 * 1024;
+	  };
+	};
       };
       # https://github.com/cpick/nix-rosetta-builder seems to be better. Just requires the above for bootstrapping initially
       nix-rosetta-builder = {
@@ -258,7 +274,7 @@
 	memory = "8GiB";
 	# Because of this, I'm comfortable beefing up the resources above >:)
 	onDemand = true;
-	onDemandLingerMinutes = 60;
+	onDemandLingerMinutes = 61;
       };
 
 	  # TODO: Add some activation script to re-symlink stuff (?)
