@@ -1,0 +1,140 @@
+# [Created by task 3.1.0 12/16/2024 17:41:38]
+# data.location=~/.task
+news.version=3.4.1
+
+# To use the default location of the XDG directories,
+# move this configuration file from ~/.taskrc to ~/.config/task/taskrc and update location config as follows:
+
+# Is this necessary really?
+data.location=~/.local/share/task
+hooks.location=~/.config/task/hooks
+
+# Color theme (uncomment one to use)
+#include light-16.theme
+#include light-256.theme
+#include dark-16.theme
+#include dark-256.theme
+#include dark-red-256.theme
+#include dark-green-256.theme
+#include dark-blue-256.theme
+#include dark-violets-256.theme
+#include dark-yellow-green.theme
+#include dark-gray-256.theme
+#include dark-gray-blue-256.theme
+#include solarized-dark-256.theme
+#include solarized-light-256.theme
+#include no-color.theme
+
+## Sync configuration
+# New settings in bernix:
+# sync.server.url=http://192.168.2.30:10333
+sync.server.url=http://192.168.1.200:10333
+sync.encryption_secret=REDACTED_SECRET
+sync.server.client_id=REDACTED_ID
+
+## Context definitions
+context.work.read=project:work or +work
+context.work.write=+work
+# Should work properly now that bugwarrior adds the tag correctly always 😁
+# context.unwork.read=project.not:work or -work
+context.unwork.read=-work
+# Still testing this one out, unsure if 100% useful tbh.
+context.me.read=project.not:work project.not:coding
+context.fun.read=project:fun
+context.fun.write=project:fun
+context.tmushroom.read=project:coding.tmushroom
+context.tmushroom.write=project:coding.tmushroom
+context.mytech.read=project:coding
+context.mytech.write=project:coding
+
+
+## Customising urgency coefficients
+# Boost chores a little, otherwise they won't get done. # this should be a tag because it's a context, not a project...
+urgency.user.project.home.chores.coefficient=0.73
+# "zombie" is a "meta-tag" - shouldn't affect priority itself or for +TAGGED
+urgency.user.tag.zombie.coefficient=0
+urgency.tags.zombie.coefficient=0
+# I want Low to actually mean "lower prio than no prio set"
+urgency.uda.priority.L.coefficient=-1.0
+
+# (Copied old but commented it all)
+# Custom urgency coefficients
+# urgency.user.project.feup.tese.coefficient=2.0 # Deprecated
+# Value personal stuff
+# urgency.user.project.personal.coefficient=1.0
+# Especially organization
+# urgency.user.project.personal.meta-org.coefficient=2.0
+# Start with easy things to get going
+# urgency.user.tag.ezpz.coefficient=2.5
+# Review first
+# urgency.user.tag.review.coefficient=99.0
+# urgency.user.project.review.coefficient=99.0
+# Taskwarrior is nice, and setting up stuff might be boring but is important
+# urgency.user.tag.tw.coefficient=1.0
+
+
+## Reports
+report.next.columns=id,start.age,entry.age,depends,priority,project,tags,recur,scheduled.countdown,due.relative,until.remaining,description.count,urgency
+
+### From `bugwarrior uda`, verbatim:
+# Bugwarrior UDAs
+uda.githubtitle.type=string
+uda.githubtitle.label=Github Title
+uda.githubbody.type=string
+uda.githubbody.label=Github Body
+uda.githubcreatedon.type=date
+uda.githubcreatedon.label=Github Created
+uda.githubupdatedat.type=date
+uda.githubupdatedat.label=Github Updated
+uda.githubclosedon.type=date
+uda.githubclosedon.label=GitHub Closed
+uda.githubmilestone.type=string
+uda.githubmilestone.label=Github Milestone
+uda.githubrepo.type=string
+uda.githubrepo.label=Github Repo Slug
+uda.githuburl.type=string
+uda.githuburl.label=Github URL
+uda.githubtype.type=string
+uda.githubtype.label=Github Type
+uda.githubnumber.type=numeric
+uda.githubnumber.label=Github Issue/PR #
+uda.githubuser.type=string
+uda.githubuser.label=Github User
+uda.githubnamespace.type=string
+uda.githubnamespace.label=Github Namespace
+uda.githubstate.type=string
+uda.githubstate.label=GitHub State
+uda.githubdraft.type=numeric
+uda.githubdraft.label=GitHub Draft
+# END Bugwarrior UDAs
+# Bugwarrior UDAs
+uda.linearurl.type=string
+uda.linearurl.label=Issue URL
+uda.lineartitle.type=string
+uda.lineartitle.label=Issue Title
+uda.lineardescription.type=string
+uda.lineardescription.label=Issue Description
+uda.linearstatus.type=string
+uda.linearstatus.label=Issue State
+uda.linearidentifier.type=string
+uda.linearidentifier.label=Linear Identifier
+uda.linearteam.type=string
+uda.linearteam.label=Project ID
+uda.linearcreator.type=string
+uda.linearcreator.label=Issue Creator
+uda.linearassignee.type=string
+uda.linearassignee.label=Issue Assignee
+uda.linearcreated.type=date
+uda.linearcreated.label=Issue Created
+uda.linearupdated.type=date
+uda.linearupdated.label=Issue Updated
+uda.linearclosed.type=date
+uda.linearclosed.label=Issue Closed
+# END Bugwarrior UDAs
+context=work
+uda.reviewed.type=date
+uda.reviewed.label=Reviewed
+report._reviewed.description=Tasksh review report.  Adjust the filter to your needs.
+report._reviewed.columns=uuid
+report._reviewed.sort=reviewed+,modified+
+report._reviewed.filter=( reviewed.none: or reviewed.before:now-6days ) and ( +PENDING or +WAITING )
