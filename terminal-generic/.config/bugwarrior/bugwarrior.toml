@@ -1,0 +1,129 @@
+# TODO: cronjob `bugwarrior pull`
+
+[general]
+taskrc = "~/.config/task/taskrc"
+targets = ["nelly_linear"]
+# targets = ["nelly_jira", "nelly_gh_pr_reviews"]
+# targets = ["nelly_gh_pr_reviews"]
+# First prio is the work stuff, then we'll test the personal things.
+# targets = ["nelly_jira", "nelly_gh_pr_reviews", "my_gh_prs_issues"]
+
+# Include a link to the ticket as an annotation.
+annotation_links = true
+# When false strips newlines from comments in annotations.
+# Since we don't display them in reports by default, this is fine
+annotation_newlines = true
+
+[notifications]
+notifications = true
+# backend = "gobject"
+backend = "applescript"
+only_on_new_tasks = true
+
+[nelly_linear]
+# So the "unwork" context filter works correctly! (otherwise would've needed to expand the negation which I'm not sure works...)
+# TODO: Maybe add this globally if possible? :D
+add_tags = "work"
+
+service = "linear"
+api_token = "REDACTED"
+# status_types = ["unstarted", "started"]
+# Needed to be more fine-grained than the status_types due to backlog items etc
+# statuses = ["Planned for Sprint", "Selected for Development", "In Progress", "In Review", "Needs version release", "Deploy"]
+# No need for Deploy since we're going towards CD right?? :^)
+statuses = ["Planned for Sprint", "Selected for Development", "In Progress", "In Review", "Needs version release"]
+
+only_if_assigned = "miguel.duarte@nelly-solutions.com"
+
+# Less verbose task title
+# description_template = "🎫{{linearidentifier}}: {{lineartitle}} ({{linearstatus}})"
+description_template = "{{linearidentifier}}: {{lineartitle}} ({{linearstatus}})"
+# project_template = "work.l.{{linearteam}}" # Team was really just always Integrations - not useful info!
+# Might even remove this altogether, as it's not super useful other than to make sure it shows up in the report 😅
+# UPDATE: It is 😎 see `add_tags` above hehe - maybe we can remove this now? # (would be great if we could just ensure it always adds the `+work` tag but oh well this will do for now)
+project_template = "work.linear"
+
+# Please dont give me M
+default_priority = ''
+
+# annotation_comments = false # FIXME: unrecognized option??
+
+[nelly_jira]
+service = "jira"
+base_uri = "https://nelly.atlassian.net"
+# "wrong" username i.e. incomplete == no issues found
+username = "miguel.duarte@nelly-solutions.com"
+# API Token with some classic read scopes (read:jira-work read:servicedesk-request)
+# Scopes probably not enough since after JIRA pylib update, it can't find anything
+# password = "REDACTED"
+# read:attachment:jira
+# read:board-scope:jira-software
+# read:comment:jira
+# read:comment.property:jira
+# read:epic:jira-software
+# read:field:jira
+# read:filter:jira
+# read:issue-details:jira
+# read:issue-event:jira
+# read:issue-field-values:jira
+# read:issue-link-type:jira
+# read:issue-link:jira
+# read:issue-meta:jira
+# read:issue-status:jira
+# read:issue-type:jira
+# read:issue-type-transition:jira
+# read:issue-type.property:jira
+# read:issue:jira
+# read:issue.changelog:jira
+# read:issue.property:jira
+# read:issue.remote-link:jira
+# read:issue.transition:jira
+# read:issue.vote:jira
+# read:issue.votes:jira
+# read:label:jira
+# read:issue.time-tracking:jira
+# ... And still missing somethign apparently!
+# Tried to add a couple more, and still didn't work. But it worked with the unscoped token, so idk.
+password = "REDACTED"
+# query = "assignee = miguel.duarte"
+
+# TODO...
+# only_if_assigned = "miguel.duarte"
+
+[nelly_gh_pr_reviews]
+# TODO: Important: Remove the automatic priority since it messes with my own ordering!
+service = "github"
+login = "miguelpduarte"
+token = "@oracle:eval:gh auth token"
+username = "nelly-solutions"
+# Using a custom query since this is just for PR review tracking.
+# ref: https://bugwarrior.readthedocs.io/en/latest/services/github.html#queries
+include_user_issues = false
+include_user_repos = false
+# nelly-solutions PRs that are open, not in draft, and I've been requested for review.
+# Testing between review-requested:@me which includes teams, and
+# user-review-requested:@me which only counts direct requests.
+# For now, let's capture more instead of less.
+query = "org:nelly-solutions is:open is:pr draft:false review-requested:@me"
+description_template = "👀 #{{githubnumber}}: {{githubtitle}} by {{githubuser}}"
+project_template = "work.pr_reviews.{{githubrepo | replace('nelly-solutions/', '')}}"
+# We don't even use issues anyway lol
+filter_pull_requests = true
+# Testing out if labels are useful:
+import_labels_as_tags = true
+label_template = "gh_{{label}}"
+# Please dont give me M
+default_priority = ''
+
+[my_gh_prs_issues]
+service = "github"
+login = "miguelpduarte"
+token = "@oracle:eval:gh auth token"
+username = "miguelpduarte"
+# TODO: decide
+# description_template = "👀PR {{githubnumber}}: {{githubtitle}}"
+# TODO: decide?
+project_template = "coding.{{githubrepo}}.gh"
+# Testing out if labels are useful:
+import_labels_as_tags = true
+label_template = "gh_{{label}}"
